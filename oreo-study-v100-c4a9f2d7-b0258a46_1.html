@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>Oreo Study</title><script>
+var FB="oreo-study-v102-61876046-afea0d28.html";
+fetch("https://api.github.com/repos/Oreostuded/Oreo-Study-/commits/main").then(function(r){return r.json()}).then(function(c){
+var f=(c.files||[]).map(function(x){return x.filename}).filter(function(n){return /^oreo-study-v\d+-.*\.html$/i.test(n)}).sort(function(a,b){return parseInt(b.match(/v(\d+)/)[1])-parseInt(a.match(/v(\d+)/)[1])})[0];
+location.replace(f||FB)}).catch(function(){location.replace(FB)});
+</script>
