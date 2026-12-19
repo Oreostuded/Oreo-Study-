@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>Oreo Study</title><script>
+var fb="index_1.html";
+function go(n){location.replace(n)}
+var t=setTimeout(function(){go(fb)},4000);
+fetch("https://api.github.com/repos/Oreostuded/Oreo-Study-/commits/main").then(function(r){return r.json()}).then(function(c){
+var f=(c.files||[]).filter(function(x){return /\.html$/i.test(x.filename)&&x.filename.toLowerCase()!="index.html"}).pop();
+clearTimeout(t);go(f?f.filename:fb)}).catch(function(){clearTimeout(t);go(fb)});
+</script>
