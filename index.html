@@ -1,8 +1,53 @@
-<!doctype html><meta charset="utf-8"><title>Oreo Study</title><script>
-var fb="index_1.html";
-function go(n){location.replace(n)}
-var t=setTimeout(function(){go(fb)},4000);
-fetch("https://api.github.com/repos/Oreostuded/Oreo-Study-/commits/main").then(function(r){return r.json()}).then(function(c){
-var f=(c.files||[]).filter(function(x){return /\.html$/i.test(x.filename)&&x.filename.toLowerCase()!="index.html"}).pop();
-clearTimeout(t);go(f?f.filename:fb)}).catch(function(){clearTimeout(t);go(fb)});
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d14">
+<title>Oreo Study</title>
+<style>
+  html,body{height:100%;margin:0;background:#0a0d14;color:#e9eef7;
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    display:flex;align-items:center;justify-content:center;text-align:center}
+  #w{padding:24px}
+  .b{font-size:46px;line-height:1}
+  .t{margin-top:12px;font-size:16px;opacity:.85}
+</style>
+</head>
+<body>
+<div id="w">
+  <div class="b">📚</div>
+  <div class="t">بيفتح Oreo Study…</div>
+</div>
+<script>
+(function(){
+  /* آخر نسخة متأكد إنها شغالة — بتتغير لو الـ API ماردّش */
+  var NEWEST = "oreo-study-v105-580a0ad4-509e5929.html";
+  var done = false;
+  function go(name){
+    if (done) return;
+    done = true;
+    location.replace(name);
+  }
+  setTimeout(function(){ go(NEWEST); }, 1800);
+  try{
+    fetch("https://api.github.com/repos/Oreostuded/Oreo-Study-/contents/", {cache:"no-store"})
+      .then(function(r){ return r.json(); })
+      .then(function(list){
+        if (!Array.isArray(list)) return;
+        var best = null, bestN = -1;
+        list.forEach(function(x){
+          var m = /^oreo-study-v(\d+)-.*\.html$/i.exec((x && x.name) || "");
+          if (m){
+            var n = parseInt(m[1], 10);
+            if (n > bestN){ bestN = n; best = x.name; }
+          }
+        });
+        if (best) go(best);
+      })
+      .catch(function(){});
+  }catch(e){}
+})();
 </script>
+</body>
+</html>
