@@ -1,0 +1,25 @@
+{
+  "name": "اللمة الكدابة",
+  "short_name": "اللمة الكدابة",
+  "description": "لمة وشات وألعاب جماعية مع صحابك",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./lamma.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0420",
+  "theme_color": "#0d0420",
+  "icons": [
+    {
+      "src": "lamma-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "lamma-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
