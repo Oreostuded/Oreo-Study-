@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>امتحان البرمجة والذكاء الاصطناعي — أولى ثانوي</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg1:#0b1020; --bg2:#141c38; --card:#161f3d; --card2:#1d2851;
+    --ink:#eef2ff; --dim:#9fb0d0; --line:rgba(255,255,255,.09);
+    --ok:#34d399; --bad:#fb7185; --acc:#38bdf8; --acc2:#a78bfa;
+  }
+  html,body{margin:0;min-height:100%}
+  body{
+    background:radial-gradient(1200px 600px at 80% -10%, #22305c 0%, transparent 60%),
+               radial-gradient(900px 500px at -10% 110%, #1b2a4d 0%, transparent 55%),
+               linear-gradient(160deg,var(--bg1),var(--bg2));
+    color:var(--ink);
+    font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,-apple-system,sans-serif;
+    font-size:16px; line-height:1.7; padding:14px 12px 40px;
+  }
+  .wrap{max-width:640px;margin:0 auto}
+  .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
+    border-radius:22px;padding:18px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+  h1{font-size:21px;margin:6px 0 4px;line-height:1.45}
+  h2{font-size:17px;margin:0 0 10px}
+  p{margin:8px 0}
+  .dim{color:var(--dim)}
+  .small{font-size:13.5px}
+  .hide{display:none!important}
+  .badge{display:inline-block;background:rgba(56,189,248,.14);color:#9fdcff;border:1px solid rgba(56,189,248,.3);
+    border-radius:999px;padding:3px 11px;font-size:12.5px;margin-bottom:8px}
+  .btn{display:block;width:100%;border:0;border-radius:16px;padding:15px 16px;font-size:17px;font-weight:700;
+    font-family:inherit;cursor:pointer;transition:transform .08s ease, filter .15s ease}
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:linear-gradient(135deg,#38bdf8,#818cf8);color:#07122a}
+  .btn.ghost{background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--line)}
+  .btn[disabled]{opacity:.45}
+  input[type=text]{width:100%;background:#0d1530;border:1px solid var(--line);color:var(--ink);
+    border-radius:14px;padding:14px;font-size:17px;font-family:inherit;text-align:right}
+  input[type=text]:focus{outline:none;border-color:var(--acc)}
+  .topbar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .pill{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:999px;
+    padding:5px 12px;font-size:13px;color:var(--dim)}
+  .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0 16px}
+  .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#a78bfa);transition:width .25s ease}
+  .qtext{font-size:18px;font-weight:700;line-height:1.75;margin:4px 0 14px}
+  .opt{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.045);
+    border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:9px;cursor:pointer;
+    font-size:16px;line-height:1.6;transition:background .15s,border-color .15s}
+  .opt:active{background:rgba(255,255,255,.09)}
+  .opt.sel{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.65)}
+  .opt .k{flex:0 0 26px;height:26px;border-radius:50%;background:rgba(255,255,255,.1);
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-top:2px}
+  .opt.sel .k{background:#38bdf8;color:#07122a}
+  .nav{display:flex;gap:10px;margin-top:14px}
+  .nav .btn{flex:1}
+  bdi{unicode-bidi:isolate}
+  .pick{display:inline-block;min-width:24px;height:24px;line-height:24px;text-align:center;
+    border-radius:8px;font-size:13px;font-weight:800;vertical-align:middle}
+  .pick.bad{background:rgba(251,113,133,.18);color:#ffb4c0}
+  .pick.ok{background:rgba(52,211,153,.18);color:#8bf0c8}
+  .opt span:last-child{unicode-bidi:isolate}
+  .ltr{direction:ltr;display:inline-block;font-family:ui-monospace,Consolas,monospace;font-size:.97em;
+    background:rgba(255,255,255,.07);padding:0 5px;border-radius:6px}
+  .score{font-size:64px;font-weight:800;line-height:1;background:linear-gradient(135deg,#38bdf8,#a78bfa);
+    -webkit-background-clip:text;background-clip:text;color:transparent;margin:6px 0}
+  .score small{font-size:20px;color:var(--dim);-webkit-text-fill-color:var(--dim)}
+  .verdict{font-size:19px;font-weight:800;margin:6px 0 2px}
+  .urow{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:14px}
+  .urow .un{flex:0 0 44%;color:var(--dim)}
+  .ubar{flex:1;height:9px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+  .ubar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#34d399,#38bdf8)}
+  .ubar.low > i{background:linear-gradient(90deg,#fb7185,#f59e0b)}
+  .urow b{flex:0 0 44px;text-align:left;font-size:13px}
+  .rev{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+  .rev .item{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+  .rev .q{font-weight:700;margin-bottom:6px;line-height:1.65}
+  .tag{font-size:12px;border-radius:99px;padding:2px 9px;margin-inline-start:6px}
+  .tag.bad{background:rgba(251,113,133,.16);color:#ffb4c0}
+  .tag.ok{background:rgba(52,211,153,.16);color:#8bf0c8}
+  .ans{font-size:14.5px;margin:4px 0}
+  .ans .lab{color:var(--dim)}
+  .exp{font-size:14px;color:var(--dim);margin-top:6px;border-top:1px dashed var(--line);padding-top:6px}
+  .sync{font-size:13px;margin-top:10px;text-align:center;color:var(--dim)}
+  .sync.ok{color:#8bf0c8}
+  .sync.err{color:#ffb4c0}
+  .foot{text-align:center;color:#6f80a3;font-size:12px;margin-top:18px;line-height:1.8}
+  .kbd{display:inline-block;background:rgba(255,255,255,.08);border-radius:8px;padding:1px 7px;font-size:13px}
+  ul.rules{margin:10px 0 4px;padding-inline-start:20px;color:var(--dim);font-size:14.5px}
+  ul.rules li{margin:5px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ شاشة البداية ============ -->
+  <section id="scr-start" class="card">
+    <span class="badge">أولى ثانوي · ترم أول 2026/2027</span>
+    <h1>امتحان البرمجة والذكاء الاصطناعي 🧠💻</h1>
+    <p class="dim small">20 سؤال على منهج الترم الأول كله: 15 اختيار من متعدد + 5 أكمل الجملة.</p>
+    <ul class="rules">
+      <li>الامتحان بيصحح نفسه في الآخر وبيوريك كل غلطة وسببها.</li>
+      <li>ترتيب الأسئلة والاختيارات بيتغير كل مرة، فمتنسخش من حد 😉</li>
+      <li>اكتب اسمك صح، لأن النتيجة بتتبعت للمستر باسمك.</li>
+    </ul>
+    <p style="margin-top:16px"><label for="nm" class="small dim">اسمك (الاسم اللي هيظهر في النتيجة)</label></p>
+    <input id="nm" type="text" placeholder="مثال: عمر باسم" autocomplete="name" maxlength="40">
+    <p id="nameErr" class="small hide" style="color:#ffb4c0">اكتب اسمك الأول 🙏</p>
+    <div style="height:12px"></div>
+    <p id="lastTry" class="small hide" style="margin-top:10px;color:#9fdcff"></p>
+    <button class="btn primary" id="btn-start">يلا نبدأ</button>
+    <div class="foot">منهج كتاب الوزارة «البرمجة والذكاء الاصطناعي — مقدمة في تكنولوجيا المعلومات والاتصالات»<br>الوحدات 1 و2 و3 و6 و7 (مقرر الترم الأول)</div>
+  </section>
+
+  <!-- ============ شاشة السؤال ============ -->
+  <section id="scr-quiz" class="hide">
+    <div class="topbar">
+      <span class="pill" id="p-name">—</span>
+      <span class="pill" id="p-count">سؤال 1 من 20</span>
+      <span class="pill" id="p-time">00:00</span>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="card">
+      <div class="small dim" id="q-unit" style="margin-bottom:2px"></div>
+      <div class="qtext" id="q-text"></div>
+      <div id="q-body"></div>
+      <div class="nav">
+        <button class="btn ghost" id="btn-prev">السابق</button>
+        <button class="btn primary" id="btn-next">التالي</button>
+      </div>
+      <button class="btn ghost hide" id="btn-finish" style="margin-top:10px">خلّصت — صحّح الامتحان</button>
+    </div>
+    <div class="foot">مفيش رجوع بعد التسليم، راجع إجاباتك الأول</div>
+  </section>
+
+  <!-- ============ شاشة النتيجة ============ -->
+  <section id="scr-result" class="hide">
+    <div class="card" id="result-card">
+      <div class="small" style="color:#9fdcff;font-weight:700">امتحان البرمجة والذكاء الاصطناعي · أولى ثانوي</div>
+      <div class="small dim" id="r-name"></div>
+      <div class="score"><span id="r-score">0</span><small> من 20</small></div>
+      <div class="verdict" id="r-verdict"></div>
+      <div class="small dim" id="r-meta"></div>
+      <div style="height:14px"></div>
+      <div id="r-units"></div>
+      <div class="sync" id="r-sync">بيتبعت النتيجة…</div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h2>المراجعة</h2>
+      <div id="r-review"></div>
+    </div>
+
+    <div class="nav" style="margin-top:12px">
+      <button class="btn ghost" id="btn-copy">انسخ نتيجتي</button>
+      <button class="btn primary" id="btn-again">امتحان جديد</button>
+    </div>
+    <div class="foot">صوّر الشاشة دي وابعتها في الجروب 📸</div>
+  </section>
+
+</div>
+
+<script>
+/* =========================================================
+   إعدادات قاعدة البيانات (نفس مشروع Oreo Study)
+   ========================================================= */
+var DB   = 'https://oreo-study-default-rtdb.europe-west1.firebasedatabase.app';
+var PATH = 'programmingExamT1';
+
+/* =========================================================
+   بنك الأسئلة — منهج الترم الأول (الوحدات 1، 2، 3، 6، 7)
+   ========================================================= */
+var UNITS = {
+  1: 'الوحدة 1 · ما هي المعلومات؟',
+  2: 'الوحدة 2 · القوانين والحقوق',
+  3: 'الوحدة 3 · أمن المعلومات',
+  6: 'الوحدة 6 · تصميم المعلومات',
+  7: 'الوحدة 7 · الكمبيوترات'
+};
+
+var BANK = [
+  /* ---------- الوحدة 1 ---------- */
+  { id:'q1', unit:1, type:'mcq',
+    q:'إيه الفرق الأساسي بين «البيانات» و«المعلومات»؟',
+    opts:[
+      'البيانات حقائق ممثلة بالأرقام أو الحروف أو الرموز، والمعلومات معنى أو قيمة للمتلقي بتتستخدم في اتخاذ القرار',
+      'البيانات معنى وقيمة للمتلقي، والمعلومات أرقام خام',
+      'الاتنين نفس الحاجة، مفيش فرق بينهم',
+      'المعلومات أرقام خام، والبيانات نتيجة تحليلها'
+    ],
+    ans:0,
+    exp:'الكتاب: البيانات حقائق بتتمثل بالأرقام أو الحروف أو الرموز، أما المعلومات فهي معنى أو قيمة للمتلقي وتُستخدم لاتخاذ القرار.' },
+
+  { id:'q2', unit:1, type:'mcq',
+    q:'أي العبارات دي مش من خصائص المعلومات؟',
+    opts:[
+      'إن ليها شكل أو كيان ثابت زي الأجسام المادية',
+      'الاستمرارية: بمجرد إنشائها مينفعش تتمسح بالكامل',
+      'قابلية التكرار: سهولة نسخها بكميات كبيرة',
+      'الانتشار: سهولة توصيلها ونشرها عبر وسائل الإعلام والإنترنت'
+    ],
+    ans:0,
+    exp:'المعلومات عكس الأشياء المادية: ملهاش شكل أو كيان ثابت. الاستمرارية والتكرار والانتشار هي خصائصها الثلاثة.' },
+
+  { id:'q3', unit:1, type:'mcq',
+    q:'القدرة على تفسير المعلومات اللي بنحصل عليها من الوسائط بدقة اسمها إيه؟',
+    opts:['الثقافة الإعلامية','الوسائط المتعددة','العلامة الجغرافية','أخلاقيات المعلومات'],
+    ans:0,
+    exp:'الثقافة الإعلامية (Media literacy) = القدرة على تفسير المعلومات اللي بتيجي من الوسائط بدقة.' },
+
+  { id:'f1', unit:1, type:'fill',
+    q:'المعلومات اللي بنحصل عليها من طرف ثالث زي الكتب والصحف والتلفزيون تسمى معلومات ______ .',
+    answers:['ثانوية','ثانويه','secondary'],
+    exp:'المعلومات الثانوية بتيجي من طرف ثالث، بعكس الأولية اللي بتيجي من تجربتك أو بحثك المباشر.' },
+
+  /* ---------- الوحدة 2 ---------- */
+  { id:'q4', unit:2, type:'mcq',
+    q:'أي مجموعة دي كلها تعتبر «بيانات شخصية حساسة»؟',
+    opts:[
+      'العِرق والديانة والآراء السياسية والحالة الصحية',
+      'الاسم والعنوان وتاريخ الميلاد',
+      'درجات الحرارة ومعدل هطول الأمطار',
+      'عدد سكان المدن والإحصاءات العامة'
+    ],
+    ans:0,
+    exp:'الكتاب بيصنّف العِرق والديانة والآراء السياسية والانتماءات النقابية والحالة الصحية والاقتصادية والسجل الجنائي كبيانات شخصية حساسة محتاجة عناية خاصة.' },
+
+  { id:'q5', unit:2, type:'mcq',
+    q:'مدة حماية حقوق المؤلف في القانون المصري؟',
+    opts:[
+      'حياة المؤلف + 50 سنة بعد وفاته',
+      '20 سنة من تاريخ تقديم الطلب',
+      '10 سنوات قابلة للتجديد',
+      '50 سنة من تاريخ النشر فقط'
+    ],
+    ans:0,
+    exp:'حقوق المؤلف محمية طول حياة المؤلف ولمدة 50 سنة بعد وفاته. (20 سنة دي مدة براءة الاختراع، و10 سنوات للعلامة التجارية.)' },
+
+  { id:'q6', unit:2, type:'mcq',
+    q:'في تراخيص المشاع الإبداعي (Creative Commons)، شرط «غير تجاري» معناه إيه؟',
+    opts:[
+      'ممنوع تستخدم العمل في أغراض تجارية',
+      'لازم تعرض اسم المبدع',
+      'ممنوع تعمل أي تعديل على العمل',
+      'لازم تنشر العمل بنفس ترخيص الأصل'
+    ],
+    ans:0,
+    exp:'«غير تجاري» = ممنوع الاستخدام لأغراض تجارية. أما عرض اسم المبدع فده شرط «الإسناد»، ومنع التعديل شرط «لا مشتقات»، والنشر بنفس الترخيص شرط «نفس الشروط».' },
+
+  { id:'f2', unit:2, type:'fill',
+    q:'حق الفرد في منع الآخرين من تصويره أو استخدام صورته من غير إذنه يسمى ______ .',
+    answers:['حق الصورة','حقوق الصورة','حق الصوره','حقوق الصوره','image rights'],
+    exp:'حق الصورة: مينفعش تنشر أو توزع صورة شخص إلا بموافقته أو موافقة كل اللي ظاهرين فيها.' },
+
+  /* ---------- الوحدة 3 ---------- */
+  { id:'q7', unit:3, type:'mcq',
+    q:'العناصر الثلاثة الأساسية لأمن المعلومات هي…',
+    opts:[
+      'السرية والسلامة والتوافرية',
+      'السرعة والدقة والأمان',
+      'التشفير والتوقيع الرقمي والجدار الناري',
+      'البيانات والمعلومات والمعرفة'
+    ],
+    ans:0,
+    exp:'السرية (Confidentiality) + السلامة (Integrity) + التوافرية (Availability).' },
+
+  { id:'q8', unit:3, type:'mcq',
+    q:'برنامج بيخلي البيانات غير قابلة للوصول وبيطالب بفدية لاستعادتها اسمه…',
+    opts:['برنامج الفدية (Ransomware)','الدودة (Worm)','حصان طروادة (Trojan)','برنامج التجسس (Spyware)'],
+    ans:0,
+    exp:'الفدية بتمنع الوصول للبيانات وتطلب فلوس. الدودة بتنسخ نفسها وتنتشر، وحصان طروادة بيتنكر في شكل برنامج شرعي، والتجسس بيجمع معلوماتك ويبعتها.' },
+
+  { id:'q9', unit:3, type:'mcq',
+    q:'إيميل بيقول إنه من البنك وبيوديك على موقع مزيف عشان تسرق منه رقم الـ PIN، ده اسمه…',
+    opts:['التصيّد (Phishing)','احتيال بنقرة واحدة','احتيال بالفواتير','التزوير (Skimming)'],
+    ans:0,
+    exp:'التصيّد: مواقع مزيفة متنكرة في شكل مؤسسات مالية أو هيئات عامة عشان تسرق المعلومات الشخصية. الاحتيال بنقرة واحدة = نقرة على رابط تعمل عقد وهمي، والفواتير = فاتورة لخدمة ما استخدمتهاش.' },
+
+  { id:'q10', unit:3, type:'mcq',
+    q:'التلصص على شاشة أو لوحة مفاتيح حد عشان تسرق كلمة المرور أو الـ PIN اسمه…',
+    opts:['التجسس المباشر (Shoulder surfing)','البحث في المهملات (Dumpster diving)','انتحال الشخصية (Impersonation)','المصادقة الثنائية'],
+    ans:0,
+    exp:'التجسس المباشر = التلصص على الشاشة أو لوحة المفاتيح. البحث في المهملات = تدوير في الزبالة على معلومات سرية، وانتحال الشخصية = تتظاهر إنك حد تاني.' },
+
+  { id:'f3', unit:3, type:'fill',
+    q:'الاحتيال اللي بيتم فيه إصدار فاتورة مقابل خدمة وهمية ما استخدمهاش الشخص اسمه الاحتيال ______ .',
+    answers:['بالفواتير','الفواتير','فواتير','فاتورة احتياطية'],
+    exp:'الفاتورة الاحتياطية (Fraudulent billing): فاتورة لخدمة وهمية بهدف الحصول على فلوس بطريقة غير مشروعة.' },
+
+  /* ---------- الوحدة 6 ---------- */
+  { id:'q11', unit:6, type:'mcq',
+    q:'الرقم الثنائي 10111 يساوي كام في النظام العشري؟',
+    opts:['23','21','19','27'],
+    ans:0,
+    exp:'خانات الرقم من الشمال لليمين قيمها 16 و8 و4 و2 و1، واللي عليه 1 بنجمعه: 16 + 4 + 2 + 1 = 23.' },
+
+  { id:'q12', unit:6, type:'mcq',
+    q:'الرقم السادس عشر A4 يساوي كام في النظام الثنائي؟',
+    opts:['10100100','1010010','10010010','11110100'],
+    ans:0,
+    exp:'الحرف A في النظام السادس عشر بيساوي 1010، والرقم 4 بيساوي 0100، فيبقى A4 = 10100100.' },
+
+  { id:'q13', unit:6, type:'mcq',
+    q:'صورة دقتها 1280 في 720 بكسل وعمق لونها 24 بت، حجم بياناتها تقريبًا كام ميجابايت؟ (اعتبر الكيلوبايت 1000 بايت والميجابايت 1000 كيلوبايت)',
+    opts:['2.76 MB','0.92 MB','5.53 MB','27.6 MB'],
+    ans:0,
+    exp:'الحجم = 1280 × 720 × 24 = 22,118,400 بت، نقسم على 8 فيبقى 2,764,800 بايت، يعني حوالي 2.76 ميجابايت.' },
+
+  { id:'f4', unit:6, type:'fill',
+    q:'كل بت بتضاعف عدد الاحتمالات اللي نقدر نمثلها. عدد البتات اللازمة لتمثيل 8 احتمالات مختلفة = ______ بت.',
+    answers:['3','٣','ثلاثة','ثلاثه'],
+    exp:'2^3 = 8، يبقى محتاجين 3 بت (و2 بت بيمثلوا 4 احتمالات بس).' },
+
+  /* ---------- الوحدة 7 ---------- */
+  { id:'q14', unit:7, type:'mcq',
+    q:'المعالج (CPU) بيتكون من…',
+    opts:['وحدة التحكم + وحدة الحساب والمنطق','الذاكرة الرئيسية + الذاكرة الثانوية','وحدة الإدخال + وحدة الإخراج','وحدة التحكم + الذاكرة الرئيسية'],
+    ans:0,
+    exp:'وحدة التحكم (CU) بتنفذ التعليمات وتصدر الأوامر، ووحدة الحساب والمنطق (ALU) بتعمل الحسابات، والاتنين مع بعض = المعالج.' },
+
+  { id:'q15', unit:7, type:'mcq',
+    q:'بوابة OR بتخرج 1 إمتى؟',
+    opts:['لو على الأقل مدخل واحد قيمته 1','لو كل المدخلات قيمتها 1','لو كل المدخلات قيمتها 0','دايمًا بتعكس قيمة المدخل'],
+    ans:0,
+    exp:'OR (الفصل المنطقي): بتخرج 1 لو فيه مدخل واحد على الأقل = 1. أما AND فبتخرج 1 بس لما كل المدخلات تكون 1، وNOT بتعكس.' },
+
+  { id:'f5', unit:7, type:'fill',
+    q:'البوابة المنطقية اللي بتخرج 1 فقط لما كل المدخلات تكون 1 اسمها بوابة ______ .',
+    answers:['AND','and','And','و','and gate'],
+    exp:'بوابة AND (الاقتران المنطقي): مخرجها 1 بس لما كل المدخلات تكون 1.' }
+];
+
+/* =========================================================
+   أدوات
+   ========================================================= */
+var $ = function(id){ return document.getElementById(id); };
+function shuffle(a){
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function norm(s){
+  s = String(s||'');
+  s = s.replace(/[\u0660-\u0669]/g, function(d){ return String.fromCharCode(d.charCodeAt(0)-0x0660+48); });
+  s = s.replace(/[\u06F0-\u06F9]/g, function(d){ return String.fromCharCode(d.charCodeAt(0)-0x06F0+48); });
+  s = s.replace(/[\u064B-\u0652\u0670\u0640]/g,'');
+  s = s.replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+  s = s.toLowerCase();
+  s = s.replace(/[^\p{L}\p{N}]/gu,'');
+  return s.trim();
+}
+function fmtTime(sec){
+  var m = Math.floor(sec/60), s = sec%60;
+  return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+}
+
+/* =========================================================
+   الحالة
+   ========================================================= */
+var S = { name:'', items:[], idx:0, answers:{}, t0:0, timer:null, finished:false };
+
+/* =========================================================
+   بناء محاولة جديدة (ترتيب عشوائي)
+   ========================================================= */
+function buildAttempt(){
+  var items = BANK.map(function(q){
+    var it = { id:q.id, unit:q.unit, type:q.type, q:q.q, exp:q.exp, ans:q.ans, answers:q.answers };
+    if(q.type==='mcq'){
+      var idxs = q.opts.map(function(_,i){ return i; });
+      shuffle(idxs);
+      it.opts = idxs.map(function(i){ return q.opts[i]; });
+      it.ans  = idxs.indexOf(q.ans);
+    }
+    return it;
+  });
+  // خلط الأسئلة، بس بنخلي آخر سؤال اختيار عشان يبقى فيه تنويع
+  return shuffle(items);
+}
+
+/* =========================================================
+   الرسم
+   ========================================================= */
+function renderQuestion(){
+  var q = S.items[S.idx];
+  $('p-count').textContent = 'سؤال ' + (S.idx+1) + ' من ' + S.items.length;
+  $('p-name').textContent = S.name;
+  $('prog').style.width = Math.round((S.idx)/S.items.length*100) + '%';
+  $('q-unit').textContent = UNITS[q.unit] + (q.type==='fill' ? ' · أكمل' : ' · اختيار من متعدد');
+  $('q-text').textContent = q.q;
+
+  var body = $('q-body');
+  body.innerHTML = '';
+
+  if(q.type==='mcq'){
+    q.opts.forEach(function(text, i){
+      var d = document.createElement('div');
+      d.className = 'opt' + (S.answers[q.id]===i ? ' sel' : '');
+      d.innerHTML = '<span class="k">' + ['أ','ب','ت','ث'][i] + '</span><span>' + escapeHtml(text) + '</span>';
+      d.onclick = function(){ S.answers[q.id] = i; renderQuestion(); };
+      body.appendChild(d);
+    });
+  } else {
+    var inp = document.createElement('input');
+    inp.type = 'text';
+    inp.placeholder = 'اكتب الإجابة هنا…';
+    inp.value = S.answers[q.id] || '';
+    inp.oninput = function(){ S.answers[q.id] = inp.value; };
+    body.appendChild(inp);
+    var hint = document.createElement('div');
+    hint.className = 'small dim';
+    hint.style.marginTop = '8px';
+    hint.textContent = 'اكتب كلمة أو رقم بس، مش جملة كاملة.';
+    body.appendChild(hint);
+  }
+
+  $('btn-prev').style.visibility = S.idx === 0 ? 'hidden' : 'visible';
+  var last = S.idx === S.items.length - 1;
+  $('btn-next').classList.toggle('hide', last);
+  $('btn-finish').classList.toggle('hide', !last);
+}
+
+function bdi(s){ return '<bdi>' + escapeHtml(s) + '</bdi>'; }
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+  });
+}
+
+/* =========================================================
+   التصحيح
+   ========================================================= */
+function isCorrect(q){
+  var a = S.answers[q.id];
+  if(q.type==='mcq') return a === q.ans;
+  if(a === undefined || String(a).trim() === '') return false;
+  var n = norm(a);
+  if(!n) return false;
+  return q.answers.some(function(x){ return norm(x) === n; });
+}
+
+function finish(){
+  var unanswered = S.items.filter(function(q){
+    var a = S.answers[q.id];
+    return a === undefined || String(a).trim() === '';
+  }).length;
+  if(unanswered > 0){
+    if(!confirm('فيه ' + unanswered + ' سؤال لسه من غير إجابة. تسلّم كده؟')) return;
+  }
+  S.finished = true;
+  clearInterval(S.timer);
+  var dur = Math.max(1, Math.round((Date.now() - S.t0)/1000));
+
+  var score = 0, byUnit = {};
+  S.items.forEach(function(q){
+    if(!byUnit[q.unit]) byUnit[q.unit] = {ok:0, all:0};
+    byUnit[q.unit].all++;
+    if(isCorrect(q)){ score++; byUnit[q.unit].ok++; }
+  });
+  var pct = Math.round(score / S.items.length * 100);
+
+  $('scr-quiz').classList.add('hide');
+  $('scr-result').classList.remove('hide');
+  window.scrollTo(0,0);
+
+  $('r-name').textContent = S.name + ' · ' + new Date().toLocaleDateString('ar-EG', {day:'numeric', month:'long', year:'numeric'});
+  $('r-score').textContent = score;
+  $('r-meta').textContent = 'الوقت: ' + fmtTime(dur) + ' · النسبة: ' + pct + '%';
+
+  var v, emoji;
+  if(pct >= 90){ v='أسطورة! جاهز للامتحان 🔥'; }
+  else if(pct >= 75){ v='ممتاز، كده انت تمام 👏'; }
+  else if(pct >= 60){ v='كويس، بس محتاج تراجع حاجات بسيطة'; }
+  else if(pct >= 40){ v='لازم مراجعة جدية قبل الامتحان'; }
+  else { v='ابدأ من أول المنهج تاني، لسه فيه وقت'; }
+  $('r-verdict').textContent = v;
+
+  // درجات الوحدات
+  var uh = '';
+  [1,2,3,6,7].forEach(function(u){
+    if(!byUnit[u]) return;
+    var o = byUnit[u], p = Math.round(o.ok/o.all*100);
+    uh += '<div class="urow"><span class="un">' + UNITS[u].split(' · ')[1] + '</span>' +
+          '<span class="ubar' + (p<60?' low':'') + '"><i style="width:' + p + '%"></i></span>' +
+          '<b>' + o.ok + '/' + o.all + '</b></div>';
+  });
+  $('r-units').innerHTML = uh;
+
+  // المراجعة
+  var rh = '';
+  var wrong = 0;
+  S.items.forEach(function(q, i){
+    var ok = isCorrect(q);
+    if(ok) return;
+    wrong++;
+    var your = S.answers[q.id];
+    var yourLetter = '', rightLetter = '', yourTxt, rightTxt;
+    if(q.type==='mcq'){
+      yourLetter = (your === undefined) ? '' : ['أ','ب','ت','ث'][your];
+      yourTxt  = (your === undefined) ? 'مفيش إجابة' : q.opts[your];
+      rightLetter = ['أ','ب','ت','ث'][q.ans];
+      rightTxt = q.opts[q.ans];
+    } else {
+      yourTxt  = (your === undefined || String(your).trim()==='') ? 'مفيش إجابة' : your;
+      rightTxt = q.answers[0];
+    }
+    rh += '<div class="item">' +
+            '<div class="q">' + (i+1) + '. ' + bdi(q.q) + '</div>' +
+            '<div class="ans"><span class="lab">إجابتك: </span>' +
+              (yourLetter ? '<span class="pick bad">' + yourLetter + '</span> ' : '') +
+              bdi(yourTxt) + ' <span class="tag bad">غلط</span></div>' +
+            '<div class="ans"><span class="lab">الصح: </span>' +
+              (rightLetter ? '<span class="pick ok">' + rightLetter + '</span> ' : '') +
+              bdi(rightTxt) + ' <span class="tag ok">✓</span></div>' +
+            '<div class="exp">' + bdi(q.exp) + '</div>' +
+          '</div>';
+  });
+  $('r-review').innerHTML = wrong ? rh : '<p class="dim">مفيش ولا غلطة. كده انت جاهز 💪</p>';
+
+  // النتيجة النهائية
+  S.result = { name:S.name, score:score, total:S.items.length, percent:pct,
+               durationSec:dur, at:new Date().toISOString(),
+               units:Object.keys(byUnit).map(function(u){ return u + ':' + byUnit[u].ok + '/' + byUnit[u].all; }).join(',') };
+  try{ localStorage.setItem('progExamLast', JSON.stringify({name:S.name, score:score, at:S.result.at})); }catch(e){}
+  S.resultText = 'نتيجتي في امتحان البرمجة والذكاء الاصطناعي: ' + score + '/' + S.items.length +
+                 ' (' + pct + '%) — ' + v + '\nالوقت: ' + fmtTime(dur);
+  saveResult(S.result);
+}
+
+/* =========================================================
+   الإرسال لقاعدة البيانات
+   ========================================================= */
+function saveResult(res){
+  var el = $('r-sync');
+  el.className = 'sync';
+  el.textContent = 'بيتبعت النتيجة…';
+  var key = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,8);
+  var url = DB + '/' + PATH + '/' + key + '.json';
+  fetch(url, {
+    method:'PUT',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(res)
+  }).then(function(r){
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    el.className = 'sync ok';
+    el.textContent = '✓ النتيجة اتبعتت للمستر';
+  }).catch(function(){
+    el.className = 'sync err';
+    el.textContent = 'النتيجة محفوظة عندك بس، الإرسال فشل (يمكن النت وقع)';
+    var b = document.createElement('button');
+    b.className = 'btn ghost';
+    b.style.marginTop = '8px';
+    b.textContent = 'حاول تبعتها تاني';
+    b.onclick = function(){ b.remove(); saveResult(res); };
+    el.parentNode.insertBefore(b, el.nextSibling);
+  });
+}
+
+/* =========================================================
+   الأحداث
+   ========================================================= */
+$('btn-start').onclick = function(){
+  var nm = $('nm').value.trim();
+  if(nm.length < 2){ $('nameErr').classList.remove('hide'); $('nm').focus(); return; }
+  $('nameErr').classList.add('hide');
+  S.name = nm;
+  S.items = buildAttempt();
+  S.idx = 0; S.answers = {}; S.finished = false;
+  S.t0 = Date.now();
+  $('scr-start').classList.add('hide');
+  $('scr-quiz').classList.remove('hide');
+  clearInterval(S.timer);
+  S.timer = setInterval(function(){
+    $('p-time').textContent = fmtTime(Math.round((Date.now()-S.t0)/1000));
+  }, 1000);
+  $('p-time').textContent = '00:00';
+  renderQuestion();
+  window.scrollTo(0,0);
+};
+
+$('btn-next').onclick = function(){
+  if(S.idx < S.items.length-1){ S.idx++; renderQuestion(); window.scrollTo(0,0); }
+};
+$('btn-prev').onclick = function(){
+  if(S.idx > 0){ S.idx--; renderQuestion(); window.scrollTo(0,0); }
+};
+$('btn-finish').onclick = finish;
+
+$('btn-again').onclick = function(){
+  location.reload();
+};
+
+$('btn-copy').onclick = function(){
+  var txt = S.resultText || '';
+  var done = function(){ $('btn-copy').textContent = 'اتنسخت ✓'; };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(function(){ fallbackCopy(txt); done(); });
+  } else { fallbackCopy(txt); done(); }
+};
+function fallbackCopy(txt){
+  var ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  ta.remove();
+}
+
+try{
+  var last = JSON.parse(localStorage.getItem('progExamLast') || 'null');
+  if(last && last.name){
+    var el = $('lastTry');
+    el.classList.remove('hide');
+    el.textContent = 'آخر محاولة على الجهاز ده: ' + last.name + ' — ' + last.score + '/20';
+  }
+}catch(e){}
+
+$('nm').addEventListener('keydown', function(e){
+  if(e.key === 'Enter') $('btn-start').click();
+});
+</script>
+</body>
+</html>
